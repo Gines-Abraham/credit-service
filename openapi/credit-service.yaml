@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: Credit Service API
+  description: API para crear y consultar créditos de clientes.
+  version: 1.0.0
+tags:
+  - name: Credits
+    description: Operaciones sobre créditos
+paths:
+  /api/v1/credits:
+    post:
+      tags:
+        - Credits
+      summary: Crear un crédito
+      operationId: createCredit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCreditRequest'
+      responses:
+        '201':
+          description: Crédito creado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credit'
+        '400':
+          description: Solicitud inválida o que no cumple las validaciones.
+  /api/v1/credits/{id}:
+    get:
+      tags:
+        - Credits
+      summary: Consultar un crédito por su identificador
+      operationId: findCreditById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador del crédito.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Crédito encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credit'
+        '404':
+          description: No existe un crédito con ese identificador.
+  /api/v1/credits/customer/{customerId}:
+    get:
+      tags:
+        - Credits
+      summary: Listar créditos de un cliente
+      operationId: findCreditsByCustomer
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          description: Identificador del cliente.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Créditos asociados al cliente. La lista puede estar vacía.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Credit'
+components:
+  schemas:
+    CreateCreditRequest:
+      type: object
+      required:
+        - customerId
+        - type
+        - amount
+        - installments
+      properties:
+        customerId:
+          type: string
+          minLength: 1
+          description: Identificador del cliente.
+        type:
+          $ref: '#/components/schemas/CreditType'
+        amount:
+          type: number
+          minimum: 0.01
+          description: Importe inicial del crédito.
+        installments:
+          type: integer
+          minimum: 1
+          description: Número de cuotas.
+    Credit:
+      type: object
+      required:
+        - id
+        - customerId
+        - type
+        - amount
+        - pendingAmount
+        - installments
+      properties:
+        id:
+          type: string
+          description: Identificador asignado al crédito.
+        customerId:
+          type: string
+          description: Identificador del cliente.
+        type:
+          $ref: '#/components/schemas/CreditType'
+        amount:
+          type: number
+          description: Importe original del crédito.
+        pendingAmount:
+          type: number
+          description: Importe pendiente de pago.
+        installments:
+          type: integer
+          description: Número de cuotas acordadas.
+    CreditType:
+      type: string
+      enum:
+        - PERSONAL
+        - BUSINESS
